@@ -1,4 +1,5 @@
 // Goes through the arcade as a person with a keyboard and pretend phones would.
+// The console's own pages (/api/) are not started here, so what they answer is left out.
 // Needs playwright-core and Chrome; .github/workflows/tests.yml shows how.
 const { chromium } = require('playwright-core');
 const { spawn } = require('node:child_process');
@@ -44,7 +45,7 @@ async function open(b, viewport = { width: 1366, height: 768 }) {
   p.setDefaultTimeout(15000);
   p.errs = [];
   p.on('pageerror', (e) => p.errs.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text().slice(0, 200)));
+  p.on('console', (m) => m.type() === 'error' && !m.location().url.includes('/api/') && p.errs.push(m.text().slice(0, 200)));
   await p.goto(URL_);
   await p.waitForTimeout(700);
   return p;
@@ -89,24 +90,23 @@ async function keyboard(b, tag) {
 
 async function everySport(b, tag) {
   const ok = check(tag);
-  await Promise.all(
-    [0, 1, 2, 3, 4, 5].map(async (n) => {
-      const p = await open(b);
-      await p.locator('.channel').nth(n).click();
-      await p.waitForTimeout(n ? 800 : 4200);
-      const picture = () => p.evaluate(() => document.getElementById('court').toDataURL('image/jpeg', 0.3));
-      const before = await picture();
-      for (let i = 0; i < 12; i++) {
-        await p.keyboard.press('a');
-        await p.waitForTimeout(250);
-      }
-      const name = (await text(p, 'game-title')) || `sport ${n + 1}`;
-      ok(`${name} is drawn and moves`, before.length > 5000 && before !== (await picture()), before.length);
-      ok(`${name}: no page errors`, !p.errs.length, p.errs.join(' | '));
-      await p.screenshot({ path: path.join(PICTURES, `${tag}-${n}.png`) });
-      await p.close();
-    }),
-  );
+  // One at a time: a small machine draws all this without a graphics card.
+  for (let n = 0; n < 6; n++) {
+    const p = await open(b);
+    await p.locator('.channel').nth(n).click();
+    await p.waitForTimeout(n ? 800 : 4200);
+    const picture = () => p.evaluate(() => document.getElementById('court').toDataURL('image/jpeg', 0.3));
+    const before = await picture();
+    for (let i = 0; i < 12; i++) {
+      await p.keyboard.press('a');
+      await p.waitForTimeout(250);
+    }
+    const name = (await text(p, 'game-title')) || `sport ${n + 1}`;
+    ok(`${name} is drawn and moves`, before.length > 5000 && before !== (await picture()), before.length);
+    ok(`${name}: no page errors`, !p.errs.length, p.errs.join(' | '));
+    await p.screenshot({ path: path.join(PICTURES, `${tag}-${n}.png`) });
+    await p.close();
+  }
 }
 
 const walk = (b, tag) => ({ keyboard, 'every-sport': everySport })[tag](b, tag);
@@ -116,7 +116,7 @@ const WALKS = [['keyboard'], ['every-sport']];
   const server = await serve();
   const b = await browser();
   try {
-    await Promise.all(WALKS.map((w) => walk(b, ...w).catch((e) => check(w.at(-1))('went all the way through', false, e.message.slice(0, 700)))));
+    for (const w of WALKS) await walk(b, ...w).catch((e) => check(w.at(-1))('went all the way through', false, e.message.slice(0, 700)));
   } finally {
     await b.close();
     server.kill();
