@@ -2,15 +2,15 @@
 :root {
   --shell: #eceff0;
   --shell-line: #e2e6e8;
-  --ink: #4a5358;
-  --ink-soft: #7b858a;
-  --ink-faint: #a9b1b5;
+  --ink: #3b4449;
+  --ink-soft: #59646a;
+  --ink-faint: #69747a;
   --rim: #c4cacd;
   --rim-strong: #aeb6ba;
   --panel: #fbfcfc;
   --wii: #34bdec;
-  --wii-deep: #1897cf;
-  --wii-ink: #0f6f9d;
+  --wii-deep: #0f7db0;
+  --wii-ink: #0c628b;
   --ok: #4aa95a;
   --warn: #df951f;
   --p1: #149ed4; --p2: #ef665e; --p3: #61b968; --p4: #e1ab23;
@@ -136,8 +136,8 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .wbtn.is-hot { border-color: var(--wii); color: var(--wii-ink); box-shadow: 0 0 0 4px rgba(52,189,236,.25); }
 .wbtn:active { transform: translateY(2px); }
 .wbtn:disabled { opacity: .45; }
-.wbtn.primary { background: linear-gradient(#63d1f3, #1ca3da); border-color: #1795cb; color: #fff; text-shadow: 0 1px 0 rgba(10, 90, 130, .35); }
-.wbtn.primary.is-hot { border-color: #0f80b4; color: #fff; box-shadow: 0 0 0 5px rgba(52,189,236,.35); }
+.wbtn.primary { background: linear-gradient(#2394c6, #0d73a4); border-color: #0b6793; color: #fff; text-shadow: 0 1px 0 rgba(10, 90, 130, .35); }
+.wbtn.primary.is-hot { border-color: #084e71; color: #fff; box-shadow: 0 0 0 5px rgba(52,189,236,.35); }
 .wbtn.big { min-width: 300px; min-height: 86px; border-radius: 24px; font-size: 31px; border-width: 4px; }
 .wbtn.small { min-height: 44px; padding: 0 18px; font-size: 18px; border-radius: 14px; }
 .wbtn-icon { display: inline-flex; width: 22px; height: 22px; }
@@ -363,6 +363,8 @@ input[type="text"]:focus, input[type="text"].is-hot { border-color: var(--wii); 
 .stage[data-aspect="4:3"] .qr { width: 196px; height: 196px; }
 .qr-missing { display: grid; place-items: center; color: var(--ink-faint); border: 3px dashed var(--rim); }
 .join-address { font: 600 19px/1.3 var(--font); white-space: nowrap; user-select: text; }
+.join-room { display: grid; gap: 2px; }
+.join-room strong { font: 700 42px/1 var(--font); letter-spacing: 6px; margin-right: -6px; font-variant-numeric: tabular-nums; user-select: text; }
 .join-side { display: grid; gap: 12px; }
 .slots { list-style: none; padding: 0; display: grid; }
 .slots li { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; min-height: 64px; padding: 6px 0; border-bottom: 2px solid #e4e8ea; }

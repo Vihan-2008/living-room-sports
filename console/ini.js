@@ -21,18 +21,6 @@ export function readValue(text, section, key) {
   return null;
 }
 
-export function readSection(text, section) {
-  const out = {};
-  let current = null;
-  for (const line of String(text).split(/\r?\n/)) {
-    const name = sectionOf(line);
-    if (name !== undefined) { current = name; continue; }
-    const key = keyOf(line);
-    if (current && same(current, section) && key) out[key] = line.slice(line.indexOf('=') + 1).trim();
-  }
-  return out;
-}
-
 // values: { key: string | null }, where null removes the key. Returns the new text.
 export function setValues(text, section, values) {
   const eol = /\r\n/.test(text) ? '\r\n' : '\n';

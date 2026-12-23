@@ -39,13 +39,14 @@ function renderPlayers() {
     name.textContent = p.connected ? p.name : `Player ${p.slot}`; status.textContent = p.connected ? `P${p.slot} · Connected` : 'Ready to join';
     info.append(name, status); item.append(avatar, info); $('players').append(item);
   }
-  $('player-count').textContent = `${players.filter(p => p.connected).length} remotes connected`;
+  const joined = players.filter(p => p.connected).length;
+  $('player-count').textContent = `${joined} ${joined === 1 ? 'remote' : 'remotes'} connected`;
 }
 function select(index) { selected = (index + sports.length) % sports.length; document.querySelectorAll('.channel').forEach((el, i) => el.classList.toggle('selected', i === selected)); }
 for (const [i, sport] of sports.entries()) {
   const button = document.createElement('button'); button.className = 'channel'; button.style.setProperty('--art', sport.color);
   button.innerHTML = `<div class="channel-art"><span aria-hidden="true">${sport.icon}</span></div><div class="channel-title"><strong>${sport.name}</strong><small>${sport.sport} · 1–4 players</small></div>`;
-  button.onfocus = () => select(i); button.onclick = () => start(i); $('channels').append(button);
+  button.onfocus = button.onpointerenter = () => select(i); button.onclick = () => start(i); $('channels').append(button);
 }
 select(0);
 function start(index) {
@@ -130,12 +131,18 @@ function input(m) {
     }
     return;
   }
-  if ($('pair-dialog').open) { if (m.button === 'home' && m.pressed) $('pair-dialog').close(); return; }
+  if ($('pair-dialog').open) { if (['home', 'b'].includes(m.button) && m.pressed) $('pair-dialog').close(); return; }
   if (!game) {
     if (!m.pressed) return;
     if (m.button === 'home') return wiiMenu();
     if (m.button === 'left' || m.button === 'minus') select(selected - 1);
     if (m.button === 'right' || m.button === 'plus') select(selected + 1);
+    if (m.button === 'up' || m.button === 'down') {
+      // The shelf wraps to as many columns as fit, so ask the page how many there are.
+      const columns = getComputedStyle($('channels')).gridTemplateColumns.split(' ').length;
+      const next = selected + (m.button === 'down' ? columns : -columns);
+      if (next >= 0 && next < sports.length) select(next);
+    }
     if (m.button === 'a' || m.button === 'two') start(selected);
     return;
   }
@@ -166,6 +173,8 @@ for (const type of ['keydown', 'keyup']) document.addEventListener(type, e => {
   if (e.target.matches('input, select, textarea') || $('pair-dialog').open) return;
   const button = keys[e.key]; if (!button || e.repeat) return;
   if (e.target.matches('button') && (e.key === 'Enter' || e.key === ' ')) return;
+  // Arrows move the highlight, so Enter must start that sport and not press the button used before.
+  if (type === 'keydown' && button !== 'a' && e.target.matches('button')) e.target.blur();
   e.preventDefault(); input({ slot: 0, button, pressed: type === 'keydown' });
 });
 $('action').onclick = () => play(); $('home').onclick = home; $('restart').onclick = () => start(selected);
@@ -185,6 +194,8 @@ for (const id of ['pair', 'pair-bottom']) $(id).onclick = () => {
   loadJoinLinks();
 };
 $('close-pair').onclick = () => $('pair-dialog').close();
+// Closing puts the focus back on the Pair button, where Enter would open it again: let it go.
+$('pair-dialog').onclose = () => document.activeElement?.blur?.();
 async function loadJoinLinks() {
   $('join-links').replaceChildren();
   $('join-links').textContent = 'Loading QR codes…';
@@ -200,11 +211,12 @@ async function loadJoinLinks() {
     if (!links.length) $('join-links').textContent = 'No phone-accessible network address found. Connect this PC to Wi-Fi, then close and reopen this dialog. Localhost only opens on this PC.';
     for (const [i, url] of links.entries()) {
       const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      if (i) { a.textContent = `If that does not open, try ${new URL(url).host}`; $('join-links').append(a); continue; }
       const image = document.createElement('img'); image.src = `/qr?url=${encodeURIComponent(url)}`;
-      image.alt = `Scan to join up to four players${i ? ' (alternate network)' : ''}`;
-      image.width = 270; image.height = 270;
-      const label = document.createElement('span'); label.textContent = i ? 'Alternate network' : 'Scan to play · Up to 4 players';
-      const fallback = document.createElement('small'); fallback.textContent = url;
+      image.alt = 'Scan to join with a phone';
+      image.width = 230; image.height = 230;
+      const label = document.createElement('span'); label.textContent = 'Scan with the phone\'s camera, or open';
+      const fallback = document.createElement('small'); fallback.textContent = `${new URL(url).host}/remote`;
       image.onerror = () => { image.hidden = true; label.textContent = 'QR unavailable. Open this phone link.'; };
       a.append(image, label, fallback); $('join-links').append(a);
     }

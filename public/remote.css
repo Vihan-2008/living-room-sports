@@ -4,16 +4,16 @@
    sets data-shape (portrait or landscape) and --scale (1 on a phone, up to 1.75 on an iPad), and every size
    is also capped in container units, so one controller fits a small phone, a large one and an iPad. */
 :root {
-  --page: #e3e7ea; --page-ink: #46525a; --muted: #7b868d;
+  --page: #e3e7ea; --stripe: rgba(255, 255, 255, .5); --page-ink: #46525a; --muted: #56616a;
   --plastic: #fbfcfc; --plastic-shade: #e6eaec; --edge: #ccd3d7;
   --key: #f2f4f5; --key-shade: #dde2e5; --key-edge: #c2c9ce; --key-ink: #69747b;
-  --wii: #34bdec; --wii-deep: #1897cf; --press: #d3eef9;
+  --wii: #34bdec; --wii-deep: #0f7db0; --press: #d3eef9;
   --player: #149ed4; --danger: #d14c43;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --page: #14181b; --page-ink: #dde3e7; --muted: #939ea5; --edge: #39434a; color-scheme: dark; }
+  :root { --page: #14181b; --stripe: rgba(255, 255, 255, .03); --page-ink: #dde3e7; --muted: #a3aeb5; --edge: #39434a; color-scheme: dark; }
 }
 html, body { margin: 0; height: 100%; background: var(--page); color: var(--page-ink); }
 /* A quick second tap is play, never a zoom: nothing on the page zooms on a double tap or waits to see if one is
@@ -24,18 +24,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 
 /* ---- Joining ------------------------------------------------------------------------------------ */
-.join { min-height: 100%; box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 28px 20px; overflow: auto; }
-.brand { margin: 0; font-weight: 600; font-size: 15px; color: var(--wii-deep); }
-.join-card { width: min(360px, 88vw); box-sizing: border-box; display: grid; gap: 14px; padding: 26px 22px 22px; border-radius: 24px; background: var(--plastic); color: #3d464c;
+/* The menu's own stripes, so the phone and the TV are plainly the same console. */
+.join { background: repeating-linear-gradient(var(--stripe) 0 3px, transparent 3px 7px); min-height: 100%; box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 28px 20px; overflow: auto; }
+.brand { margin: 0; font-weight: 600; font-size: 17px; color: var(--page-ink); }
+.join .brand { display: grid; justify-items: center; gap: 10px; font-size: 22px; }
+.join .brand img { display: block; border-radius: 18px; }
+.join-card { width: min(360px, 88vw); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 26px 22px 22px; border-radius: 24px; background: var(--plastic); color: #3d464c;
   box-shadow: 0 0 0 1px var(--edge), 0 12px 32px rgba(20, 40, 50, .14); }
-.join-card h1 { margin: 0; font-size: 26px; font-weight: 600; }
-.lede { margin: 0; color: #6c777e; font-size: 15px; line-height: 1.45; }
+.join-card h1 { margin: 0; font-size: 28px; font-weight: 600; }
+.lede { margin: 0; color: #59646b; font-size: 15px; line-height: 1.45; }
 .join-card label { display: grid; gap: 6px; font-size: 14px; color: #59646b; }
-.join-card input { font: inherit; font-size: 20px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #cbd2d6; background: #fff; color: #2d3539; }
+.join-card input { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #cbd2d6; background: #fff; color: #2d3539; }
 .join-card input:focus { outline: none; border-color: var(--wii); box-shadow: 0 0 0 3px rgba(52, 189, 236, .25); }
-#code { letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+#code { font-size: 28px; font-weight: 600; text-align: center; letter-spacing: .16em; font-variant-numeric: tabular-nums; }
 .join-button { margin-top: 4px; border: 0; border-radius: 999px; padding: 15px; font-size: 19px; font-weight: 600; color: #fff;
-  background: linear-gradient(#55ccf3, var(--wii-deep)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 rgba(0, 0, 0, .08); }
+  background: linear-gradient(#2394c6, #0d73a4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 rgba(0, 0, 0, .08); }
+.join-button:focus-visible, .pill:focus-visible, .sheet-action:focus-visible { outline: 3px solid var(--wii); outline-offset: 3px; }
 .join-button:active { filter: brightness(.94); }
 .join-status { margin: 0; max-width: 330px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.4; }
 .join-status:empty { display: none; }
@@ -51,7 +55,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .place.yours { box-shadow: 0 0 0 2px var(--place), 0 2px 0 rgba(0, 0, 0, .06); }
 .place-badge { display: grid; place-items: center; min-width: 54px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 999px;
   background: var(--place); color: #fff; font-size: 18px; font-weight: 700; }
-.place small { margin: 0; font-size: 13px; font-weight: 500; color: #6c777e; }
+.place small { margin: 0; font-size: 13px; font-weight: 500; color: #59646b; }
 
 /* ---- The controller frame ------------------------------------------------------------------------ */
 /* remote.js sizes the frame to the page. It turns the frame only to draw the wheel across an upright screen,

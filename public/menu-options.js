@@ -140,7 +140,7 @@ function joinPanel(ctx) {
       h('div', { class: 'join-code' },
         address ? h('img', { class: 'qr', src: `/qr?url=${encodeURIComponent(address)}`, alt: 'Code to scan with a phone' }) : h('div', { class: 'qr qr-missing' }, 'No network'),
         address ? h('p', { class: 'join-address' }, shortAddress(address)) : h('p', { class: 'note small' }, 'This PC is not on a network. Connect it to the same Wi-Fi as the phones.'),
-        h('p', { class: 'small muted' }, `Room code ${config.code}`),
+        h('p', { class: 'join-room' }, h('span', { class: 'small muted' }, 'Room code'), h('strong', {}, config.code)),
         config.addresses.length > 1 ? h('p', { class: 'small muted' }, `If that does not open, try ${config.addresses.slice(1, 3).map(shortAddress).join(' or ')}`) : null),
       h('div', { class: 'join-side' },
         // While Windows turns every phone away this comes first, and the phone-only settings below make way for it.

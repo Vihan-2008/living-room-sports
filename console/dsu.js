@@ -32,7 +32,6 @@ function finish(buf, serverId) {
 const BITS1 = { 'Pad W': 0x80, 'Pad S': 0x40, 'Pad E': 0x20, 'Pad N': 0x10, Options: 0x08, R3: 0x04, L3: 0x02, Share: 0x01 };
 const BITS2 = { Square: 0x80, Cross: 0x40, Circle: 0x20, Triangle: 0x10, R1: 0x08, L1: 0x04, R2: 0x02, L2: 0x01 };
 const ANALOG = { 'Pad W': 44, 'Pad S': 45, 'Pad E': 46, 'Pad N': 47, Square: 48, Cross: 49, Circle: 50, Triangle: 51, R1: 52, L1: 53, R2: 54, L2: 55 };
-export const DSU_BUTTONS = [...Object.keys(BITS1), ...Object.keys(BITS2), 'PS'];
 
 // Resting state: no buttons, centred sticks, and gravity pulling down on a remote held flat.
 export function restingPad() {

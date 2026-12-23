@@ -172,6 +172,10 @@ test('with joining closed a phone is offered only its own player, and hears when
   assert.deepEqual(opened.places.map(p => [p.slot, p.inGames]), [[2, false], [3, true], [4, true]], 'player 2 is the DualSense in games, so a phone there works the Wii Menu only');
   other.send({ type: 'join', code: app.code, clientId: 'phone-other-2' });
   assert.equal((await other.get('joined')).slot, 3, 'a phone that names no player gets one set to Phone');
+  settings.controls.players[2] = 'dualsense'; changed({});
+  assert.equal((await other.get('player')).inGames, false, 'the phone hears that its player now uses another controller');
+  settings.controls.players[2] = 'phone'; changed({});
+  assert.equal((await other.get('player')).inGames, true);
   back.ws.close(); other.ws.close();
 });
 

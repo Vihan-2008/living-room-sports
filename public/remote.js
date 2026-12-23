@@ -72,6 +72,7 @@ function connect() {
     if (msg.type === 'ack') padAnswered();
     else if (msg.type === 'places') showPlaces(msg);
     else if (msg.type === 'joined') onJoined(msg);
+    else if (msg.type === 'player') showPlays(msg.inGames);
     else if (msg.type === 'activity') applyActivity(msg);
     else if (msg.type === 'rumble') navigator.vibrate?.(msg.duration);
     else if (msg.type === 'kicked') { desired = false; showJoin(`The console removed this ${DEVICE}. Join again to play.`); }
@@ -107,7 +108,7 @@ function placeButton(place) {
   const button = part('button', place.yours ? 'place yours' : 'place', '');
   button.type = 'button';
   button.style.setProperty('--place', place.color);
-  const note = place.yours ? 'Kept for you' : place.inGames ? '' : 'Wii Menu only';
+  const note = place.yours ? 'Kept for you' : place.inGames ? '' : 'Menu and sports only';
   button.append(part('span', 'place-badge', `P${place.slot}`), part('span', 'place-name', `Player ${place.slot}`), ...(note ? [part('small', '', note)] : []));
   // iOS grants motion only from a tap, and this is the tap that starts play.
   button.onclick = () => { enableMotion(true); choose(place.slot); };
@@ -120,7 +121,7 @@ function choose(wanted) {
 }
 
 function onJoined(msg) {
-  joined = true; slot = msg.slot; rejoinSlot = msg.slot; playsGames = msg.inGames !== false;
+  joined = true; slot = msg.slot; rejoinSlot = msg.slot;
   store.set('lrs-name', $('name').value.trim());
   // The setup page links back here, and only this page knows the code: the PC never hands it out.
   $('motion-setup').href = `/phone-setup?code=${encodeURIComponent($('code').value)}`;
@@ -128,13 +129,20 @@ function onJoined(msg) {
   document.documentElement.style.setProperty('--player', msg.color);
   $('slot-label').textContent = `P${slot}`;
   document.querySelectorAll('.led').forEach((led, i) => led.classList.toggle('on', i === slot - 1));
-  $('slot-note').hidden = msg.inGames !== false;
-  $('slot-note').textContent = msg.inGames === false ? `This ${DEVICE} works the Wii Menu. In games, player ${slot} uses the controller chosen in Wii Options.` : '';
+  showPlays(msg.inGames);
   setStatus(msg.returning ? `Welcome back, player ${slot}.` : `You are player ${slot}.`);
   enableMotion();
   keepAwake();
   startPad();
   reportStatus();
+}
+
+/** Whether this player uses a phone in Wii games. It can change on the TV while the phone is joined. */
+function showPlays(inGames) {
+  playsGames = inGames !== false;
+  $('slot-note').hidden = playsGames;
+  $('slot-note').textContent = playsGames ? '' : `This ${DEVICE} works the Wii Menu and Living Room Sports. In Wii games, player ${slot} uses the controller chosen in Wii Options.`;
+  showMotion();
 }
 
 function showJoin(message) {
