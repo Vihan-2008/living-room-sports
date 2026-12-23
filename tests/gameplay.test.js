@@ -2,10 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { sports, evaluate, timingAt } from '../public/games.js';
-import { bowlingScore, createSportsMatch, resolveShot, matchLabel, matchResult } from '../public/sports-match.js';
+import * as games from '../public/games.js';
+import * as matches from '../public/sports-match.js';
 import { courses, createRace, raceInput, stepRace, standings } from '../public/kart.js';
 import { drawRace } from '../public/race-view.js';
+import { drawSport } from '../public/sports-view.js';
+
+const { sports, incoming, golfNeeds, evaluate, PINS, pinsTaken, pinsReached } = games;
+const { bowlingScore, createSportsMatch, resolveShot, matchLabel, matchResult } = matches;
 
 const players = count => Array.from({ length: count }, (_, i) => ({ slot: i + 1, name: `Player ${i + 1}`, color: '#139ed3' }));
 const shot = (state, score, options) => resolveShot(state, { score, text: 'Shot.' }, options);
@@ -206,26 +210,29 @@ async function dashboard({ href = 'http://localhost:3000/', config = { code: '12
   const html = await readFile(new URL('../public/arcade.html', import.meta.url), 'utf8');
   const source = await readFile(new URL('../public/dashboard.js', import.meta.url), 'utf8');
   const handlers = {}, timers = [], elements = new Map();
-  const ctx = new Proxy({}, { get: (target, key) => target[key] ?? (() => {}) });
+  const gradient = () => ({ addColorStop() {} }), heard = [], sent = [];
+  const ctx = new Proxy({ createLinearGradient: gradient, createRadialGradient: gradient, measureText: () => ({ width: 10 }) }, { get: (target, key) => target[key] ?? (() => {}) });
   function element() {
     return { hidden: false, open: false, value: '0', textContent: '', children: [], style: { setProperty() {} }, classList: { toggle() {} },
       append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; },
       getContext() { return ctx; }, matches() { return false; }, showModal() { this.open = true; }, close() { this.open = false; } };
   }
   for (const [, id] of html.matchAll(/id="([^"]+)"/g)) elements.set(id, element());
+  globalThis.document = { createElement: element }; // the scenes paint their still parts on a canvas of their own
   let now = 1000;
-  const context = vm.createContext({ sports, evaluate, timingAt, createSportsMatch, resolveShot, matchLabel, matchResult, createRace, raceInput, stepRace, standings, drawRace,
+  const context = vm.createContext({ ...games, ...matches, createRace, raceInput, stepRace, standings, drawRace, drawSport,
+    sound: name => heard.push(name), configureSound() {}, unlock() {}, engine() {},
     document: { getElementById: id => { assert.ok(elements.has(id), `Missing element ${id}`); return elements.get(id); }, createElement: element, querySelectorAll: () => [], addEventListener: (name, callback) => { handlers[name] = callback; } },
     window: { addEventListener: (name, callback) => { handlers[name] = callback; } },
     // A plain object, so the page can navigate by assigning location.href as it does in a browser.
     location: (({ href, protocol, host, hostname, origin, pathname }) => ({ href, protocol, host, hostname, origin, pathname }))(new URL(href)), URL,
-    WebSocket: class { static OPEN = 1; constructor() { this.readyState = 1; } send() {} },
+    WebSocket: class { static OPEN = 1; constructor() { this.readyState = 1; } send(data) { sent.push(JSON.parse(data)); } },
     performance: { now: () => now }, fetch: async () => ({ ok, json: async () => config }),
     requestAnimationFrame() {}, setInterval() {}, setTimeout: callback => { timers.push(callback); return timers.length; }, clearTimeout: id => { if (id) timers[id - 1] = null; }, console
   });
   vm.runInContext(source.replace(/^import .*;\r?\n/gm, ''), context);
   await new Promise(resolve => setImmediate(resolve));
-  return { elements, handlers, run: code => vm.runInContext(code, context), advance: () => { now += 2500; const callback = timers.findIndex(Boolean); if (callback >= 0) { const fn = timers[callback]; timers[callback] = null; fn(); } } };
+  return { elements, handlers, heard, sent, run: code => vm.runInContext(code, context), advance: () => { now += 2500; const callback = timers.findIndex(Boolean); if (callback >= 0) { const fn = timers[callback]; timers[callback] = null; fn(); } } };
 }
 
 test('pairing never offers localhost as a phone link and reports missing network addresses', async () => {
@@ -501,4 +508,51 @@ test('race interruptions discard accumulated drift without awarding a release bo
     app.run('stepRace(race, .05);');
     assert.equal(app.run('race.racers[0].boost'), 0, interrupt);
   }
+});
+
+test('what comes at the player always gives time to see it, and its timing ends at the sweet spot', () => {
+  for (const id of ['tennis', 'boxing', 'baseball']) {
+    const first = incoming(id, 0, 0);
+    assert.ok(first.t < 0 && first.timing === 0, `${id}: nothing to hit yet`);
+    let best = 0;
+    for (let ms = 0; ms < 6000; ms += 16) { const now = incoming(id, ms, 0); assert.ok(now.timing >= 0 && now.timing <= 1); assert.ok(Math.abs(now.target) <= 1); if (now.n === 0) best = Math.max(best, now.timing); }
+    assert.ok(best > .88, `${id}: the first one reaches the player`);
+    assert.ok(incoming(id, 6000, 0).n > 0, `${id}: another follows when nobody swings`);
+  }
+});
+test('playing golf as the wind, the slope and the meter say holes out in par or better', () => {
+  const state = createSportsMatch('golf', players(1));
+  while (!state.finished) {
+    const p = state.players[0], { target, need } = golfNeeds(p.hole, p.strokes, p.distance);
+    assert.ok(need > .2 && need < 1);
+    resolveShot(state, evaluate('golf', { aim: target, power: need, target, need }));
+  }
+  assert.ok(state.players[0].score <= 9, `${state.players[0].score} strokes`);
+});
+test('pins fall nearest the ball first, and a spare needs the ball to reach what is left', () => {
+  const all = PINS.map((_, i) => i);
+  assert.equal(pinsTaken(all, 0, 10).length, 10); assert.equal(pinsTaken(all, 0, 0).length, 0);
+  assert.ok(pinsTaken(all, 0, 1).includes(0), 'the front pin goes first on a straight ball');
+  assert.deepEqual(pinsReached([6], PINS[6][0], .7), [6]);
+  assert.deepEqual(pinsReached([6], PINS[9][0], .7), [], 'the far corner is missed from the other side');
+  assert.deepEqual(pinsReached([], 0, 1), []);
+});
+test('a result is said once the ball lands, the match moves on by itself, and phones are told whose turn it is', async () => {
+  const app = await dashboard();
+  app.run(`players = ${JSON.stringify(players(2).map(p => ({ ...p, connected: true })))}; start(sports.findIndex(s => s.id === 'bowling')); draw(1000); play(1); draw(1100);`);
+  assert.equal(app.elements.get('result').textContent, '', 'nothing is given away while the ball rolls');
+  app.run('draw(1000 + SHOWN.bowling[0] + 1)');
+  assert.match(app.elements.get('result').textContent, /pins|sweep|Strike/);
+  assert.ok(app.heard.includes('roll') && app.heard.includes('pins'));
+  app.advance(); assert.equal(app.run('busy'), false); assert.equal(app.run('turn'), 1);
+  const told = app.sent.filter(m => m.type === 'playing');
+  assert.match(told.at(-1).detail, /^Player 2’s turn/);
+  app.run('home()'); assert.equal(app.sent.filter(m => m.type === 'playing').at(-1).name, 'Living Room Sports');
+});
+test('holding a direction keeps moving the aim until it is let go', async () => {
+  const app = await dashboard();
+  app.run("start(sports.findIndex(s => s.id === 'bowling')); draw(1000); input({ slot: 0, button: 'right', pressed: true }); for (let i = 1; i < 11; i++) draw(1000 + i * 30);");
+  const held = app.run('aim'); assert.ok(held > .2, `${held}`);
+  app.run("input({ slot: 0, button: 'right', pressed: false }); draw(1400); draw(1430);");
+  assert.equal(app.run('aim'), held);
 });

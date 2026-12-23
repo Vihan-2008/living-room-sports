@@ -51,7 +51,7 @@ test('the adapter with a default gateway comes first, whatever Windows calls it'
 });
 test('HTTP serves only public assets, join configuration and correct MIME types', async t => {
   const app = await fixture(t);
-  for (const path of ['/', '/arcade', '/remote', '/phone-setup', '/style.css', '/dashboard.js', '/remote.js', '/games.js', '/kart.js', '/sports-match.js', '/race-view.js']) {
+  for (const path of ['/', '/arcade', '/remote', '/phone-setup', '/style.css', '/dashboard.js', '/remote.js', '/games.js', '/kart.js', '/sports-match.js', '/race-view.js', '/sports-view.js', '/art.js', '/arcade-sound.js']) {
     const response = await fetch(app.base + path); assert.equal(response.status, 200); assert.ok((await response.text()).length > 100);
     if (path.endsWith('.js')) assert.match(response.headers.get('content-type'), /javascript/);
   }
@@ -251,7 +251,7 @@ test('one to four players each receive exactly three turns and a finished match'
   }
 });
 test('client scripts parse and markup contains complete remote controls and permission UI', async () => {
-  for (const file of ['server.js', 'public/dashboard.js', 'public/remote.js', 'public/games.js', 'public/kart.js', 'public/sports-match.js', 'public/race-view.js']) {
+  for (const file of ['server.js', 'public/dashboard.js', 'public/remote.js', 'public/games.js', 'public/kart.js', 'public/sports-match.js', 'public/race-view.js', 'public/sports-view.js', 'public/art.js', 'public/arcade-sound.js']) {
     const result = spawnSync(process.execPath, ['--check', new URL('../' + file, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
   }

@@ -179,13 +179,13 @@ function applyActivity(next) {
   const moved = activity.mode === 'game' && next.mode === 'game' && !!activity.screen && !!next.screen && next.screen !== activity.screen;
   if (next.mode !== 'game' || next.pointer === false) aimAt = null;
   else if (moved && playsGames && motion === 'active') { aimAt = next.screen; navigator.vibrate?.([30, 60, 30]); }
-  activity = next.mode === 'game' ? next : { mode: 'menu' };
+  activity = next.mode === 'game' ? next : { mode: 'menu', name: next.name, detail: next.detail };
   const nextLayout = activity.mode !== 'game' ? 'remote' : activity.layout === 'wheel' ? 'wheel' : activity.nunchuk ? 'nunchuk' : 'remote';
   if (nextLayout !== layout) releaseAll();
   layout = nextLayout;
   $('controller').dataset.layout = layout;
-  $('activity-name').textContent = activity.mode === 'game' ? activity.name || 'Game' : 'Wii Menu';
-  $('activity-detail').textContent = activity.mode === 'game' ? activity.detail || '' : '';
+  $('activity-name').textContent = activity.name || (activity.mode === 'game' ? 'Game' : 'Wii Menu');
+  $('activity-detail').textContent = activity.detail || '';
   const steps = activity.mode === 'game' ? activity.path || [] : [];
   $('game-guide').hidden = !steps.length;
   $('game-steps').replaceChildren(...steps.map(text => { const li = document.createElement('li'); li.textContent = text; return li; }));

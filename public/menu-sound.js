@@ -15,7 +15,7 @@ function audio() {
   return ctx;
 }
 
-function tone(freq, at, length, { type = 'sine', gain = 0.18, attack = 0.005, to = null } = {}) {
+export function tone(freq, at, length, { type = 'sine', gain = 0.18, attack = 0.005, to = null } = {}) {
   const osc = ctx.createOscillator(), amp = ctx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, at);
@@ -27,7 +27,7 @@ function tone(freq, at, length, { type = 'sine', gain = 0.18, attack = 0.005, to
   osc.start(at); osc.stop(at + length + 0.02);
 }
 
-function whoosh(at, length, from, to, gain = 0.08) {
+export function whoosh(at, length, from, to, gain = 0.08) {
   const frames = Math.round(ctx.sampleRate * length);
   const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -44,7 +44,7 @@ function whoosh(at, length, from, to, gain = 0.08) {
   source.start(at); source.stop(at + length + 0.02);
 }
 
-const SOUNDS = {
+export const SOUNDS = {
   // A soft, high tick as the pointer reaches something it can press.
   hover: t => { tone(2350, t, 0.045, { gain: 0.05, attack: 0.002 }); tone(1180, t, 0.03, { gain: 0.03, attack: 0.002 }); },
   select: t => { tone(988, t, 0.09, { gain: 0.12 }); tone(1480, t + 0.06, 0.16, { gain: 0.12 }); },
@@ -65,6 +65,9 @@ export function play(name) {
   if (!context || !SOUNDS[name]) return;
   try { SOUNDS[name](context.currentTime + 0.005); } catch { /* audio is a nicety; never let it break input */ }
 }
+
+/** Where the arcade connects its own motor sound; null while sound is off. */
+export function output() { return audio() && { ctx, master }; }
 
 export function configure(options = {}) {
   if (typeof options.enabled === 'boolean') enabled = options.enabled;
