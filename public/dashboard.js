@@ -173,6 +173,8 @@ for (const type of ['keydown', 'keyup']) document.addEventListener(type, e => {
   if (e.target.matches('input, select, textarea') || $('pair-dialog').open) return;
   const button = keys[e.key]; if (!button || e.repeat) return;
   if (e.target.matches('button') && (e.key === 'Enter' || e.key === ' ')) return;
+  // Arrows move the highlight, so Enter must start that sport and not press the button used before.
+  if (type === 'keydown' && button !== 'a' && e.target.matches('button')) e.target.blur();
   e.preventDefault(); input({ slot: 0, button, pressed: type === 'keydown' });
 });
 $('action').onclick = () => play(); $('home').onclick = home; $('restart').onclick = () => start(selected);
@@ -192,6 +194,8 @@ for (const id of ['pair', 'pair-bottom']) $(id).onclick = () => {
   loadJoinLinks();
 };
 $('close-pair').onclick = () => $('pair-dialog').close();
+// Closing puts the focus back on the Pair button, where Enter would open it again: let it go.
+$('pair-dialog').onclose = () => document.activeElement?.blur?.();
 async function loadJoinLinks() {
   $('join-links').replaceChildren();
   $('join-links').textContent = 'Loading QR codes…';
