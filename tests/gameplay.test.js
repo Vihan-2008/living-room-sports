@@ -244,11 +244,21 @@ test('pairing preserves the reachable dashboard origin including HTTPS and dedup
     assert.equal(app.elements.get('room-code').textContent, '123456');
     const [qr, label, fallback] = app.elements.get('join-links').children[0].children;
     assert.equal(qr.src, `/qr?url=${encodeURIComponent(link)}`);
-    assert.equal(qr.width, 270); assert.equal(qr.height, 270);
-    assert.match(qr.alt, /four players/); assert.match(label.textContent, /4 players/);
-    assert.equal(fallback.textContent, link);
+    assert.equal(qr.width, 230); assert.equal(qr.height, 230);
+    assert.match(qr.alt, /join with a phone/); assert.match(label.textContent, /Scan/);
+    assert.equal(fallback.textContent, link.replace(/^https?:\/\//, '').replace(/\?.*/, ''), 'short enough to type');
+    assert.match(app.elements.get('join-links').children[1].textContent, /try 172\.20\.0\.1:3000/, 'one QR code, the other network as text');
     qr.onerror(); assert.equal(qr.hidden, true); assert.match(label.textContent, /QR unavailable/);
   }
+});
+
+test('B on a remote closes the pairing window, and one remote is counted as one', async () => {
+  const app = await dashboard();
+  app.elements.get('pair').onclick();
+  app.run("input({ slot: 1, button: 'b', pressed: true });");
+  assert.equal(app.elements.get('pair-dialog').open, false);
+  app.run(`players = ${JSON.stringify(players(1).map(p => ({ ...p, connected: true })))}; renderPlayers();`);
+  assert.equal(app.elements.get('player-count').textContent, '1 remote connected');
 });
 
 test('reopening pairing refreshes addresses after a network change and handles configuration failures', async () => {

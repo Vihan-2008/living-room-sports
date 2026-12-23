@@ -385,11 +385,11 @@ test('a phone chooses its player from the free ones, and the list follows the ro
   const app = await remote(), socket = app.sockets[0]; socket.readyState = 1; socket.onopen();
   app.places(socket, [app.place(2), app.place(3, { inGames: false }), app.place(4, { yours: true })]);
   assert.equal(app.$('places-card').hidden, false); assert.equal(app.$('join-form').hidden, true);
-  assert.deepEqual(app.placeButtons().map(b => b.label), ['P2 Player 2', 'P3 Player 3 Wii Menu only', 'P4 Player 4 Kept for you']);
+  assert.deepEqual(app.placeButtons().map(b => b.label), ['P2 Player 2', 'P3 Player 3 Menu and sports only', 'P4 Player 4 Kept for you']);
   assert.equal(app.placeButtons()[2].className, 'place yours');
   assert.equal(app.$('places-note').textContent, 'Only free players are shown.');
   app.places(socket, [app.place(3, { inGames: false })]);
-  assert.deepEqual(app.placeButtons().map(b => b.label), ['P3 Player 3 Wii Menu only'], 'players taken meanwhile disappear');
+  assert.deepEqual(app.placeButtons().map(b => b.label), ['P3 Player 3 Menu and sports only'], 'players taken meanwhile disappear');
   app.places(socket, []);
   assert.equal(app.$('places-note').textContent, 'Every player is taken. One appears here as soon as someone leaves.');
   app.places(socket, [], { joining: false });

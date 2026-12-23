@@ -44,7 +44,7 @@ async function fixture(t, { players, displays, firewall } = {}) {
     ...(firewall ? { checkFirewall: firewall.check, openFirewall: firewall.open } : {})
   };
   let app;
-  const consoleApi = createConsole({ dataDir: join(dir, 'data'), dsuPort: 0, getPhones: () => app.roster(), hooks });
+  const consoleApi = createConsole({ dataDir: join(dir, 'data'), dsuPort: 0, getPhones: () => app?.roster() ?? [], hooks });
   if (players) await consoleApi.settings.save({ controls: { players } });
   await consoleApi.start();
   app = createApp({ console: consoleApi });

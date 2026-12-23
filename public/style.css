@@ -5,3 +5,7 @@
 #course-picker{display:block;margin:0 0 20px;font-size:14px}#course{font:inherit;color:#284c60;border:1px solid #bfdae5;border-radius:10px;background:white;padding:10px;margin-left:12px}#course:focus-visible{outline:3px solid #158cbd;outline-offset:3px}
 
 #join-links a{text-align:center}#join-links img{display:block;width:270px;max-width:100%;height:auto;margin:auto;background:#fff}#join-links span,#join-links small{display:block}#join-links small{font-size:11px;margin-top:8px}#enable-motion{font-weight:bold}
+/* Read from a sofa: the room code leads the pairing window, and no text on the shelf or beside a game is tiny. */
+.room{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;font-size:18px}#room-code{font-size:clamp(40px,7vh,60px);line-height:1;letter-spacing:7px;font-variant-numeric:tabular-nums;color:#1b4256}
+#pair-dialog{max-height:96vh;padding:30px 36px}#join-links img{width:min(230px,34vh)}#join-links span{margin-top:8px;font-size:15px}#join-links small{font-size:19px;margin-top:2px}#join-links a+a{background:none;padding:4px;margin:0;font-size:15px}
+.dashboard .channel-title small{font-size:16px;color:#557482}.dashboard .shelf-caption,.dashboard .section-line span{font-size:16px;color:#557482}.dashboard .player strong{font-size:18px}.dashboard .player small,.menu-note p,.header-right,.game-heading p{font-size:16px;color:#557482}.dashboard aside .small,.dashboard aside label,#scores p,#round{font-size:16px}

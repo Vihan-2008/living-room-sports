@@ -151,6 +151,12 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
       screens: state.screens?.length || 1, screen };
   }
   consoleApi?.onChange(state => {
+    // A phone already joined learns when its player starts or stops using a phone in games.
+    const types = playerTypes();
+    for (const [i, client] of slots.entries()) {
+      const inGames = types[i] === 'phone';
+      if (client && client.inGames !== inGames) { client.inGames = inGames; send(client, { type: 'player', inGames }); }
+    }
     const next = activityFor(state);
     if (JSON.stringify(next) !== JSON.stringify(activity)) {
       activity = next;
@@ -259,7 +265,7 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
         client.role = 'remote'; client.slot = index + 1; client.clientId = clientId;
         client.name = String(msg.name || `Player ${index + 1}`).trim().slice(0, 20) || `Player ${index + 1}`;
         slots[index] = client; reservations[index] = null;
-        const inGames = playerTypes()[index] === 'phone';
+        const inGames = client.inGames = playerTypes()[index] === 'phone';
         send(client, { type: 'joined', slot: client.slot, color: colors[index], returning: choice.returning, inGames });
         send(client, { type: 'activity', ...activity });
         broadcast();
