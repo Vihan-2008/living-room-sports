@@ -68,7 +68,7 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
   const clients = new Set();
   const slots = Array(4).fill(null);
   const reservations = Array(4).fill(null);
-  let host = null, activity = { mode: 'menu' };
+  let host = null, activity = { mode: 'menu' }, arcade = null; // arcade: what the arcade is playing, for the phones
   const servers = [];
 
   const send = (client, value) => { if (client && !client.socket.destroyed) client.socket.write(frame(value)); };
@@ -80,6 +80,9 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
     for (const c of clients) if (c === host || c.role === 'menu') send(c, { type: 'roster', players: roster() });
     refreshLobby();
   };
+  // What a phone shows: the running game, else the arcade while it is open, else the Wii Menu.
+  const showing = () => ({ type: 'activity', ...activity, ...(activity.mode === 'menu' && arcade) });
+  const tellRemotes = () => { for (const c of clients) if (c.role === 'remote') send(c, showing()); };
   const playerTypes = () => consoleApi?.settings.get()?.controls.players || ['phone', 'phone', 'phone', 'phone'];
   const joiningOpen = () => consoleApi?.settings.get()?.phones.joining !== false;
   const toInputClients = value => { send(host, value); for (const m of menus()) send(m, value); };
@@ -160,7 +163,7 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
     const next = activityFor(state);
     if (JSON.stringify(next) !== JSON.stringify(activity)) {
       activity = next;
-      for (const c of clients) if (c.role === 'remote') send(c, { type: 'activity', ...activity });
+      tellRemotes();
     }
     for (const m of menus()) send(m, { type: 'console', state });
     refreshLobby(); // joining opened or closed, or a player's controller changed
@@ -267,13 +270,16 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
         slots[index] = client; reservations[index] = null;
         const inGames = client.inGames = playerTypes()[index] === 'phone';
         send(client, { type: 'joined', slot: client.slot, color: colors[index], returning: choice.returning, inGames });
-        send(client, { type: 'activity', ...activity });
+        send(client, showing());
         broadcast();
       } else if (msg.type === 'host' && !client.role) {
         // The arcade sees every phone's input, so like the console menu it only runs on this PC.
         if (!client.local) return send(client, { type: 'error', message: 'The arcade only runs on this PC.' });
         if (host) return send(client, { type: 'error', message: 'A dashboard is already open. Close it and retry.' });
         client.role = 'host'; host = client; broadcast();
+      } else if (msg.type === 'playing' && client === host) {
+        arcade = { name: String(msg.name || '').slice(0, 60), detail: String(msg.detail || '').slice(0, 160) };
+        tellRemotes();
       } else if (msg.type === 'menu' && !client.role) {
         if (!client.local) return send(client, { type: 'error', message: 'The console menu only runs on this PC.' });
         client.role = 'menu';
@@ -353,7 +359,7 @@ export function createApp({ console: consoleApi = null, securePort = () => null,
     socket.on('error', () => {});
     socket.on('close', () => {
       clients.delete(client);
-      if (client === host) host = null;
+      if (client === host) { host = arcade = null; tellRemotes(); }
       if (client.slot && slots[client.slot - 1] === client) {
         toInputClients({ type: 'input', slot: client.slot, cancel: true });
         consoleApi?.phoneLeft(client.slot);

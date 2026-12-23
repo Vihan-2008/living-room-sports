@@ -18,6 +18,8 @@ const ROUND_PUNCHES = 12; // six for each side
 const ROUNDS = 3;
 const GAMES_TO_WIN = 2;
 
+const HOLE_LENGTHS = [150, 120, 175];
+
 export function createSportsMatch(id, players) {
   const state = { id, turn: 0, finished: false, players: players.map(p => ({ ...p, score: 0, done: false, frames: [[]], pins: 10, strokes: 0, hole: 1, distance: 150, points: [0, 0], games: [0, 0], health: [100, 100], punches: 0, inning: 1, outs: 0, strikes: 0, bases: [false, false, false] })) };
   if (HEAD_TO_HEAD.has(id) && players.length > 1) {
@@ -60,7 +62,7 @@ export function matchLabel(state) {
     return `Games ${p.games.join('–')} · ${a >= 3 && b >= 3 ? a === b ? 'Deuce' : a > b ? 'Advantage you' : 'Advantage CPU' : `${point(a)}–${point(b)}`}`;
   }
   if (state.id === 'boxing') return `Round ${Math.min(3, Math.floor(p.punches / 6) + 1)} / 3 · Health ${p.health[0]} · CPU ${p.health[1]}`;
-  return `Inning ${p.inning} / 3 · ${p.outs} outs · ${p.strikes} strikes · Bases ${p.bases.map((b, i) => b ? i + 1 : '–').join(' ')}`;
+  return `Inning ${p.inning} / 3 · ${p.outs} ${p.outs === 1 ? 'out' : 'outs'} · ${p.strikes} ${p.strikes === 1 ? 'strike' : 'strikes'}`;
 }
 export function resolveShot(state, result, { block = false } = {}) {
   if (state.finished) return '';
@@ -71,7 +73,7 @@ export function resolveShot(state, result, { block = false } = {}) {
     frame.push(pins); p.pins -= pins;
     const tenth = p.frames.length === 10;
     const complete = tenth ? frame.length === 3 || (frame.length === 2 && frame[0] + frame[1] < 10) : pins === 10 || frame.length === 2;
-    text = pins === 10 ? 'Strike!' : p.pins === 0 ? 'Spare!' : `${pins} pins down. ${p.pins} remain.`;
+    text = pins === 10 ? 'Strike!' : p.pins === 0 ? 'Spare!' : `${pins || 'No'} ${pins === 1 ? 'pin' : 'pins'} down. ${p.pins} ${p.pins === 1 ? 'remains' : 'remain'}.`;
     if (complete) { p.done = tenth; if (!tenth) p.frames.push([]); p.pins = 10; }
     else { if (p.pins === 0) p.pins = 10; advance = false; }
     p.score = bowlingScore(p.frames);
@@ -95,7 +97,7 @@ export function resolveShot(state, result, { block = false } = {}) {
     p.distance = p.strokes === 1 ? Math.max(2, 32 - result.score) : Math.max(0, Math.round((30 - result.score) / 4));
     const holed = p.distance <= 1;
     text = holed ? `Holed in ${p.strokes}!` : `${p.distance} m to the cup.`;
-    if (holed || p.strokes >= 8) { if (!holed) text += ' Eight-stroke limit.'; p.hole++; p.strokes = 0; p.distance = 150; p.done = p.hole > 3; }
+    if (holed || p.strokes >= 8) { if (!holed) text += ' Eight-stroke limit.'; p.hole++; p.strokes = 0; p.distance = HOLE_LENGTHS[p.hole - 1] ?? 150; p.done = p.hole > 3; }
     else advance = false;
   } else if (state.id === 'baseball') {
     if (result.score === 0) {
@@ -184,6 +186,7 @@ export function matchResult(state, unit) {
     const [you, cpu] = players[0].health;
     return `${you === cpu ? 'Draw' : you > cpu ? 'You win' : 'CPU wins'}! Health ${you}–${cpu}`;
   }
+  if (players.length === 1) return `Final score: ${players[0].score} ${unit}`;
   const best = (state.id === 'golf' ? Math.min : Math.max)(...players.map(p => p.score));
   const winners = players.filter(p => p.score === best);
   return `${winners.map(p => p.name).join(' & ')} ${winners.length > 1 ? 'tie' : 'wins'}! ${best} ${unit}`;

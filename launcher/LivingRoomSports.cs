@@ -344,7 +344,7 @@ static class Launcher
         }
         // A separate browser profile gives the game its own window and process, so closing the window
         // ends this launcher (and the server) without touching the person's normal browser.
-        string args = "--app=" + url + " --user-data-dir=\"" + profile + "\" --no-first-run --no-default-browser-check " +
+        string args = "--app=" + url + " --user-data-dir=\"" + profile + "\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required " +
                       (fullScreen ? "--start-fullscreen" : "--start-maximized");
         Log("Opening app window: " + browser + " " + args);
         using (ManualResetEvent closed = new ManualResetEvent(false))
