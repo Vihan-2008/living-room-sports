@@ -2,7 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, linkSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, linkSync, copyFileSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -14,7 +14,7 @@ import { createApp } from '../server.js';
 const project = dirname(dirname(fileURLToPath(import.meta.url)));
 const windowsOnly = process.platform !== 'win32' && 'the desktop launcher is Windows-only';
 let work;
-const workDir = () => (work ??= mkdtempSync(join(tmpdir(), 'lrs-launcher-')));
+const workDir = () => (work ??= mkdtempSync(join(realpathSync.native(tmpdir()), 'lrs-launcher-')));
 after(() => { if (work) rmSync(work, { recursive: true, force: true, maxRetries: 5 }); });
 
 let built;
