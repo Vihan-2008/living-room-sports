@@ -1,7 +1,7 @@
 // The Wii Menu: a 4 × 3 channel grid over four pages, the bottom shelf with the clock, the channel
 // preview, and a stack of screens above it. Everything is laid out on a fixed 1280 × 720 (16:9) or
 // 960 × 720 (4:3) stage that is scaled to fit the window.
-import { drawChannel, clockSvg, GLYPHS } from './menu-art.js';
+import { drawChannel, clockSvg } from './menu-art.js';
 import { createInput, PLAYER_COLORS } from './menu-input.js';
 import { play, configure as configureSound, unlock } from './menu-sound.js';
 import { h, art, button, isFullscreen } from './menu-ui.js';

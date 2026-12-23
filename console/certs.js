@@ -60,23 +60,6 @@ export function isPermittedAddress(ip) {
   return PERMITTED_RANGES.some(([base, mask]) => { const b = ipBytes(base), m = ipBytes(mask); return value.every((v, i) => (v & m[i]) === b[i]); });
 }
 
-// Reads one TLV at offset; returns { tag, start, end, body } where body is the content's offset.
-function readTlv(buf, offset) {
-  const tag = buf[offset];
-  let size = buf[offset + 1], body = offset + 2;
-  if (size & 0x80) { const n = size & 0x7f; size = 0; for (let i = 0; i < n; i++) size = size * 256 + buf[body + i]; body += n; }
-  return { tag, start: offset, body, end: body + size };
-}
-// The subject Name of a certificate, as raw DER, so issued certificates name their issuer byte for byte.
-export function subjectOf(certPem) {
-  const der = new X509Certificate(certPem).raw;
-  const tbs = readTlv(der, readTlv(der, 0).body);
-  let at = tbs.body;
-  if (der[at] === 0xa0) at = readTlv(der, at).end; // version
-  for (let skip = 0; skip < 4; skip++) at = readTlv(der, at).end; // serial, signature, issuer, validity
-  const subject = readTlv(der, at);
-  return der.subarray(subject.start, subject.end);
-}
 
 const keyId = publicKey => createHash('sha1').update(publicKey.export({ type: 'spki', format: 'der' })).digest();
 
