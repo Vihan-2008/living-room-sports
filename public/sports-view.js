@@ -288,7 +288,7 @@ function golf(ctx, v, s) {
     ex = Math.cos(a) * d * 1.25; ez = cup + Math.sin(a) * d * (putt ? 1 : 1.6);
   }
   const bend = putt ? h.slope : h.wind, k = putt ? 2.6 : 6, U = putt ? easeOut(u) : u;
-  const bx = mix(0, ex, U) + Math.sin(U * Math.PI) * -bend * k * .55 * (shot ? 1 : 0), bz = mix(TEE, ez, U), by = putt ? 0 : Math.sin(clamp(U / .86, 0, 1) * Math.PI) * (5.2 + (shot?.power || 0) * 2) + (U > .86 ? Math.sin((U - .86) / .14 * Math.PI) * .5 : 0);
+  const bx = mix(0, ex, U) + Math.sin(U * Math.PI) * -bend * k * .55 * (shot ? 1 : 0), bz = mix(TEE, ez, U), by = putt ? 0 : Math.sin(clamp(U / .86, 0, 1) * Math.PI) * (2.6 + (shot?.power || 0) * 1.4) + (U > .86 ? Math.sin((U - .86) / .14 * Math.PI) * .5 : 0);
   const cz = shot ? (putt ? U * (cup - 5.4) * .75 : ease(u) * (green - 9.5)) : 0, up = putt ? 1.75 : 1.9 + (shot ? ease(u) * 1.5 : 0);
   const P = camera(up, 640, 205, putt ? 0 : (shot ? ease(u) * ex * .5 : 0), cz);
   sky(ctx, v.now, '#4fb4ec', '#d5f1fb', 210, { clouds: 5 });
@@ -319,7 +319,7 @@ function golf(ctx, v, s) {
   }
   // ball
   const sink = shot?.holed && u >= 1 ? clamp((s - (putt ? 1.8 : FLY)) * 5, 0, 1) : 0, b = P(bx, by + .06, bz), g = P(bx, 0, bz);
-  if (sink < 1) { shadow(ctx, g[0], g[1], Math.max(3, g[2] * .07), Math.max(1.5, g[2] * .025), .3); if (shot && !putt) for (let i = 1; i < 6; i++) { const t = Math.max(0, U - i * .02), w = P(mix(0, ex, t) + Math.sin(t * Math.PI) * -bend * k * .55, Math.sin(clamp(t / .86, 0, 1) * Math.PI) * (5.2 + shot.power * 2), mix(TEE, ez, t)); oval(ctx, w[0], w[1], 4 - i * .5, 4 - i * .5, `rgba(255,255,255,${.4 - i * .06})`); } ball(ctx, b[0], b[1], Math.max(4.5, b[2] * .062) * (1 - sink), '#ffffff', 0); }
+  if (sink < 1) { shadow(ctx, g[0], g[1], Math.max(3, g[2] * .07), Math.max(1.5, g[2] * .025), .3); if (shot && !putt) for (let i = 1; i < 6; i++) { const t = Math.max(0, U - i * .02), w = P(mix(0, ex, t) + Math.sin(t * Math.PI) * -bend * k * .55, Math.sin(clamp(t / .86, 0, 1) * Math.PI) * (2.6 + shot.power * 1.4), mix(TEE, ez, t)); oval(ctx, w[0], w[1], 4 - i * .5, 4 - i * .5, `rgba(255,255,255,${.4 - i * .06})`); } ball(ctx, b[0], b[1], Math.max(6, b[2] * .07) * (1 - sink), '#ffffff', 0); }
   if (shot && !putt && u > .86 && u < 1) burst(ctx, g[0], g[1], 18, (u - .86) / .14, '#aeea9b');
   // golfer
   const fade = shot ? clamp(1.25 - s * 1.5, 0, 1) : 1;

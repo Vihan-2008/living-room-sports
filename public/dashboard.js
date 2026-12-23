@@ -51,8 +51,8 @@ function renderPlayers() {
 }
 // Phones show what is on the TV and whose turn it is.
 const PHONE_HELP = {
-  kart: 'Point to steer. Hold B to drift, A uses your item.', bowling: 'Aim, hold B, swing and let go of B.', tennis: 'Aim at the open side, then swing.',
-  boxing: 'Aim at the pad and punch. Hold B to block.', golf: 'Aim, hold B, swing and let go of B.', baseball: 'Point at the pitch, then swing.'
+  kart: 'Point to steer. Hold B to drift, A uses your item.', bowling: 'Aim, hold B, swing, let go.', tennis: 'Aim at the open side, then swing.',
+  boxing: 'Aim at the pad and punch. Hold B to block.', golf: 'Aim, hold B, swing, let go.', baseball: 'Point at the pitch, then swing.'
 };
 function tellPhones() {
   const name = game ? game.name : 'Living Room Sports';
@@ -114,7 +114,7 @@ function renderScores() {
   // Head to head, each side gets one row: its players and the side's games or health.
   const rows = sportMatch.sides
     ? sportMatch.sides.map(side => ({ members: side.members.map(i => match[i]), score: game.id === 'tennis' ? `${side.games} ${side.games === 1 ? 'game' : 'games'}` : `${side.health} health` }))
-    : match.map(p => ({ members: [p], score: `${p.score} ${game.unit}` }));
+    : match.map(p => ({ members: [p], score: `${p.score} ${p.score === 1 ? game.unit.replace(/s$/, '') : game.unit}` }));
   for (const { members, score } of rows) {
     const row = document.createElement('p'), names = document.createElement('span'), value = document.createElement('strong');
     members.forEach((p, i) => { if (i) names.append(' & '); names.append(label(p)); });
@@ -187,6 +187,8 @@ function tell() {
   const id = game.id, great = shot.swept || shot.knockout || (id === 'tennis' && shot.point === 'won') || (id === 'baseball' && shot.score === 4);
   if (great) sound('great'); else if (id !== 'golf' || !shot.holed) sound(shot.score > 0 && shot.point !== 'lost' ? 'good' : 'bad');
   standing = standing.filter(i => !shot.fallen?.includes(i));
+  // A punch shows on the bar at once; the one that comes back shows when the next turn starts.
+  if (id === 'boxing') shown.health = sportMatch.sides ? sportMatch.sides.map(s => s.health) : [shot.counter ? shown.health[0] : match[0].health[0], match[0].health[1]];
   renderScores();
 }
 function next() {

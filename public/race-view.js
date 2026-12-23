@@ -113,7 +113,7 @@ function view(ctx, race, me, w, h, now, order, n, calm) {
   if (me.item) { item(ctx, me.item, ix + size / 2, iy + size / 2, size * .36, now); words(ctx, `A · ${me.item}`, ix + size + 12 * small, iy + size / 2, 22 * small + 3, '#ffffff', { align: 'left' }); }
   if (me.drift > .1 && !done) { const bw = 130 * small, bx = centre - bw / 2; round(ctx, bx, h - 26 * small, bw, 13 * small, 7 * small, 'rgba(16,40,60,.6)'); round(ctx, bx, h - 26 * small, bw * clamp(me.drift / 1.5, .08, 1), 13 * small, 7 * small, me.drift > .65 ? '#ffb52e' : '#8fd8ff'); if (me.drift > .65) words(ctx, 'Let go!', centre, h - 46 * small, 24 * small + 2, '#ffe169'); }
   if (done) { words(ctx, place === 1 ? 'You win!' : `${ORDINAL[place - 1]} place`, centre, h * .3, 74 * small, '#ffe169'); if (place === 1 && !calm) confetti(ctx, race.time - me.finishTime, 5, 60); }
-  else if (Math.abs(me.lane) > race.course.width && race.time > 0) words(ctx, 'Off the road!', centre, h * .3, 34 * small, '#ffffff');
+  else if (Math.abs(me.lane) > race.course.width && race.time > 0) words(ctx, me.lane > 0 ? '← Steer back' : 'Steer back →', centre, h * .3, 34 * small, '#ffffff');
 }
 
 function ridge(ctx, w, y, height, color, shift, flat) {

@@ -82,7 +82,7 @@ canvas#court { display: block; width: 100%; height: 100%; }
 meter { display: block; width: 100%; height: 1.6cqw; appearance: none; background: #cddfe7; border-radius: 1cqw; overflow: hidden; }
 meter::-webkit-meter-inner-element { display: block; }
 meter::-webkit-meter-bar { height: 1.6cqw; background: #cddfe7; border: 0; border-radius: 1cqw; }
-meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #58c98d, #f5c33b 65%, #ef6a50); background-size: 26cqw 100%; border-radius: 1cqw; }
+meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #58c98d, #f5c33b 65%, #ef6a50); background-size: 28cqw 100%; border-radius: 1cqw; }
 #need { position: absolute; top: -.7cqw; width: .45cqw; height: 3cqw; margin-left: -.2cqw; background: #21465c; border-radius: .2cqw; }
 #need::after { content: ""; position: absolute; left: .4cqw; top: 0; border: solid transparent; border-width: .55cqw 0 .55cqw 1.3cqw; border-left-color: #e2503f; }
 .timing-track { display: block; position: relative; height: 1.6cqw; margin-top: .5cqw; background: #cddfe7; border-radius: 1cqw; }
@@ -121,4 +121,6 @@ dialog p { line-height: 1.5; margin-bottom: 12px; }
   .team { flex-wrap: wrap; }
   .players { grid-template-columns: repeat(2, 1fr); flex-basis: 100%; }
 }
+/* Read from a sofa: the bars and the players' row grow with a big screen. */
+@media (min-width: 1700px) { header, footer, .team, dialog { zoom: 1.35; } dialog { max-height: 70vh; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
