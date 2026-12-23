@@ -39,10 +39,12 @@ export function incoming(id, ms, count = 0) {
 export const LANES = [0, .14, -.18, .24, -.1, .28, -.3, .2, -.34, .34];
 // Wind over the three holes (above 0 blows to the right), and how the greens slope.
 export const HOLES = [{ length: 150, wind: 0, slope: 0 }, { length: 120, wind: .28, slope: -.14 }, { length: 175, wind: -.34, slope: .18 }];
-/** The aim and power that put this golf shot in the right place. */
+/** The aim and power that put this golf shot in the right place. Short putts bend less and forgive more. */
 export function golfNeeds(hole, stroke, distance) {
   const h = HOLES[(hole - 1) % HOLES.length];
-  return stroke === 0 ? { target: -h.wind, need: .68 + (h.length - 150) / 210 } : { target: -h.slope, need: .3 + Math.min(32, distance) / 32 * .45 };
+  if (stroke === 0) return { target: -h.wind, need: .68 + (h.length - 150) / 210, reach: 1 };
+  const reach = clamp(distance / 14, .3, 1);
+  return { target: -h.slope * reach, need: .3 + Math.min(32, distance) / 32 * .45, reach };
 }
 
 // The ten pins, front first: [across, depth] in lane widths. The ball meets them at the same `across`.
@@ -65,12 +67,12 @@ export function pinsReached(standing, x, power) {
 // How long each shot is shown, in milliseconds, and when its result is said.
 export const SHOWN = { bowling: [1500, 3100], tennis: [800, 1900], boxing: [260, 1650], golf: [2000, 3200], baseball: [900, 2600] };
 
-export function evaluate(id, { aim = 0, power = 0.7, timing = 1, block = false, target = 0.15, need = 0.68 } = {}) {
+export function evaluate(id, { aim = 0, power = 0.7, timing = 1, block = false, target = 0.15, need = 0.68, reach = 1 } = {}) {
   aim = clamp(aim, -1, 1); power = clamp(power, 0, 1); timing = clamp(timing, 0, 1);
   const accuracy = 1 - Math.abs(aim);
   const contact = clamp(1 - Math.abs(timing - 0.8) * (block && id === 'boxing' ? 1.6 : 3), 0, 1);
   if (id === 'bowling') { const score = clamp(Math.round(10 * accuracy * Math.min(1, power * 1.65)), 0, 10); return { score, text: score === 10 ? 'All ten! A clean sweep.' : `${score} pins down!` }; }
-  if (id === 'golf') { const distance = Math.round(Math.abs(power - need) * 130 + Math.abs(aim - target) * 22); return { score: Math.max(0, 30 - distance), text: distance < 4 ? 'Right by the cup!' : `${distance} m from the flag` }; }
+  if (id === 'golf') { const distance = Math.round((Math.abs(power - need) * 130 + Math.abs(aim - target) * 22) * reach); return { score: Math.max(0, 30 - distance), text: distance < 4 ? 'Right by the cup!' : `${distance} m from the flag` }; }
   if (id === 'tennis') { const score = Math.round(contact * (0.6 + 0.4 * accuracy) * 10); return { score, text: score >= 8 ? 'A beautiful winner!' : score ? 'Rally returned!' : 'Missed the ball!' }; }
   if (id === 'boxing') { const score = Math.round(contact * accuracy * (0.5 + power / 2) * 10); return { score, text: score >= 8 ? 'Perfect pad strike!' : score ? 'Punch connected!' : 'The pad slipped away!' }; }
   if (id === 'baseball') { const score = clamp(Math.floor(contact * power * accuracy * 5), 0, 4); return { score, text: ['Strike!', 'Single!', 'Double!', 'Triple!', 'Home run!'][score] }; }

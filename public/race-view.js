@@ -12,7 +12,7 @@ const bend = (race, d) => Math.sin(d / race.course.length * Math.PI * 4) * race.
 const rise = (race, d) => Math.sin(d / race.course.length * Math.PI * 6) * 26 + Math.sin(d / race.course.length * Math.PI * 14) * 7;
 const ORDINAL = ['1st', '2nd', '3rd', '4th'];
 
-export function drawRace(ctx, race, now = 0, calm = false) {
+export function drawRace(ctx, race, now = 0, calm = false, card = false) {
   const humans = race.racers.filter(p => !p.bot), n = humans.length, gap = 3;
   const boxes = n === 1 ? [[0, 0, W, H]] : n === 2 ? [[0, 0, W / 2 - gap, H], [W / 2 + gap, 0, W / 2 - gap, H]]
     : [[0, 0], [1, 0], [0, 1], [1, 1]].slice(0, n).map(([x, y]) => [x * (W / 2 + gap), y * (H / 2 + gap), W / 2 - gap, H / 2 - gap]);
@@ -21,9 +21,10 @@ export function drawRace(ctx, race, now = 0, calm = false) {
   humans.forEach((p, i) => {
     const [x, y, w, h] = boxes[i];
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y);
-    view(ctx, race, p, w, h, now, order, n, calm); ctx.restore();
+    view(ctx, race, p, w, h, now, order, n, calm, card); ctx.restore();
   });
   if (n === 3) table(ctx, race, order, W / 2 + gap, H / 2 + gap, W / 2 - gap, H / 2 - gap);
+  if (card) return;
   progress(ctx, race, order, n);
   if (race.time < 0) {
     const left = Math.ceil(-race.time), t = left + race.time; // 0 to 1 within each second
@@ -32,7 +33,7 @@ export function drawRace(ctx, race, now = 0, calm = false) {
   } else if (race.time < .9) { for (let i = 0; i < 3; i++) ball(ctx, 430 + i * 70, 200, 25, '#5fdc83', .5); words(ctx, 'GO!', 500, 300, 130, '#ffe169'); }
 }
 
-function view(ctx, race, me, w, h, now, order, n, calm) {
+function view(ctx, race, me, w, h, now, order, n, calm, card) {
   const L = LOOKS[race.course.name] || LOOKS['Seabreeze Circuit'], small = n > 2 ? .62 : n === 2 ? .8 : 1;
   const speed = me.speed / 110, boost = me.boost > 0 && me.finishTime === null, base = me.distance - BEHIND;
   const f = h * (n === 2 ? .62 : 1.02) * (boost && !calm ? .93 : 1), horizon = h * .4, centre = w / 2;
@@ -97,12 +98,13 @@ function view(ctx, race, me, w, h, now, order, n, calm) {
   for (const p of race.racers) {
     let d = p.distance; if (p !== me) { let gapTo = (d - me.distance) % lap; if (gapTo > lap / 2) gapTo -= lap; if (gapTo < -lap / 2) gapTo += lap; d = me.distance + gapTo; }
     if (d - base < 8 || d > far || (p !== me && p.finishTime !== null)) continue;
-    things.push({ d: d + (p === me ? -.2 : 0), draw: () => { const q = at(d, p.lane); if (p === me || visible(d)) kart(ctx, q[0], q[1], q[2] * 11, p, now, p === me ? 0 : clamp((q[0] - centre) / w * 1.2, -.5, .5)); if (p !== me && q[2] > .9) words(ctx, p.bot ? 'CPU' : p.name, q[0], q[1] - q[2] * 15, clamp(q[2] * 5, 13, 24), '#ffffff'); } });
+    things.push({ d: d + (p === me ? -.2 : 0), draw: () => { const q = at(d, p.lane); ctx.globalAlpha = p !== me && d < me.distance ? .4 : 1; if (p === me || visible(d)) kart(ctx, q[0], q[1], q[2] * 11, p, now, p === me ? 0 : clamp((q[0] - centre) / w * 1.2, -.5, .5)); ctx.globalAlpha = 1; if (p !== me && d > me.distance && q[2] > .9) words(ctx, p.bot ? 'CPU' : p.name, q[0], q[1] - q[2] * 15, clamp(q[2] * 5, 13, 24), '#ffffff'); } });
   }
   function visible(d) { const i = clamp(Math.floor((d - base) / STEP + offset), 0, AHEAD - 1); return !rows[i].hidden; }
   things.sort((a, b) => b.d - a.d).forEach(t => t.draw());
   if (boost && !calm) for (let i = 0; i < 18; i++) { const a = rnd(i) * Math.PI * 2, r = (.35 + ((now * .0022 + rnd(i + 9)) % 1) * .6) * w * .62; line(ctx, centre + Math.cos(a) * r, h * .5 + Math.sin(a) * r * .62, centre + Math.cos(a) * r * 1.16, h * .5 + Math.sin(a) * r * .72, 'rgba(255,255,255,.5)', 3 * small); }
   ctx.translate(-jolt, -jolt * .4);
+  if (card) return;
   // this player's own read-outs
   const place = order.indexOf(me) + 1, done = me.finishTime !== null, top = n === 2 ? 66 : 26, edge = n === 1 ? 26 : 16;
   words(ctx, ORDINAL[place - 1], w - edge, h - 44 * small - 8, 70 * small, ['#ffd84d', '#e9f1f6', '#f0a873', '#ffffff'][place - 1], { align: 'right' });

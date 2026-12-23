@@ -523,11 +523,15 @@ test('what comes at the player always gives time to see it, and its timing ends 
 test('playing golf as the wind, the slope and the meter say holes out in par or better', () => {
   const state = createSportsMatch('golf', players(1));
   while (!state.finished) {
-    const p = state.players[0], { target, need } = golfNeeds(p.hole, p.strokes, p.distance);
+    const p = state.players[0], { target, need, reach } = golfNeeds(p.hole, p.strokes, p.distance);
     assert.ok(need > .2 && need < 1);
-    resolveShot(state, evaluate('golf', { aim: target, power: need, target, need }));
+    resolveShot(state, evaluate('golf', { aim: target, power: need, target, need, reach }));
   }
   assert.ok(state.players[0].score <= 9, `${state.players[0].score} strokes`);
+  for (const hole of [1, 2, 3]) {
+    const tap = golfNeeds(hole, 2, 2);
+    assert.ok(evaluate('golf', { aim: 0, power: tap.need + .03, ...tap }).score >= 25, `hole ${hole}: a two-metre putt with a small slip still drops`);
+  }
 });
 test('pins fall nearest the ball first, and a spare needs the ball to reach what is left', () => {
   const all = PINS.map((_, i) => i);

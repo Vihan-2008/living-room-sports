@@ -53,7 +53,7 @@ export function ball(ctx, x, y, r, color, shine = .55) {
 export function words(ctx, text, x, y, size, color = '#ffffff', { align = 'center', edge = 'rgba(20,44,62,.85)', weight = 800 } = {}) {
   ctx.font = `${weight} ${size}px "Trebuchet MS","Segoe UI",sans-serif`;
   ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.strokeStyle = edge; ctx.lineWidth = Math.max(3, size * .2);
+  ctx.lineJoin = 'round'; ctx.strokeStyle = edge; ctx.lineWidth = size < 1 ? size * .2 : Math.max(3, size * .2); // below 1 when the canvas itself is scaled up
   ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
 

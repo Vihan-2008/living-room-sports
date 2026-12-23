@@ -172,16 +172,16 @@ Only phones with the room code can play. The code is in the QR code and under it
 
 ## The arcade
 
-The **Living Room Sports** channel opens the original arcade. It runs in the window with no Dolphin or games, using the same phones.
+The **Living Room Sports** channel opens the original arcade. It runs in the window with no Dolphin or games, using the same phones. Every game is drawn and its sounds are made as it runs, so it adds no picture or sound files. Sounds follow the setting and volume in Wii Options.
 
-- **Bluebird Lanes (bowling):** ten frames with strikes, spares and tenth-frame bonus rolls; maximum 300.
-- **Sunbeam Rally (tennis):** time returns in the blue window and aim away from the opponent; first to two games. Alone you play the CPU. With two players it is singles; with three or four, two teams take turns to hit. A strong shot wins the point, a weaker one goes back over, and a miss loses it.
+- **Bluebird Lanes (bowling):** ten frames with strikes, spares and tenth-frame bonus rolls; maximum 300. Each lane pulls the ball a little; the arrows on it say which way. The second ball has to reach the pins that are left.
+- **Sunbeam Rally (tennis):** time returns in the blue window and aim away from the opponent; first to two games. Alone you play the CPU, and a fair hit keeps the rally going until somebody misses. With two players it is singles; with three or four, two teams take turns to hit. A strong shot wins the point, a weaker one goes back over, and a miss loses it.
 - **Cloud Nine Ring (boxing):** timed punches at a moving target over three rounds, or until a knockout. Alone you box the CPU, and B blocks its counters. With two players you box each other, and with three or four, two tag teams. Holding B as you punch keeps your guard up: the next punch against you lands at half strength, but so does yours.
-- **Clover Greens (golf):** three par-3 holes; the first stroke approaches and later strokes putt.
-- **Comet Ballpark (baseball):** three short batting innings.
-- **Seabreeze Kart:** up to four phones race at once on three courses, with drift boosts and items (Boost, Shield, Spark). CPU racers fill the empty places.
+- **Clover Greens (golf):** three par-3 holes; the first stroke approaches and later strokes putt. Aim into the wind, or against the slope on the green, and stop the power at the little flag on the meter.
+- **Comet Ballpark (baseball):** three short batting innings against straight balls, curveballs and slower pitches.
+- **Seabreeze Kart:** up to four phones race at once on three courses, with drift boosts and items (Boost, Shield, Spark). CPU racers fill the empty places. You race from behind your own kart; two to four players share the screen.
 
-On a phone, point to aim, hold B to charge and release to shoot, and shake or press 1 to recentre. On the keyboard, use the arrows to aim, A or Space to play, B to charge or block, and Escape or Home to return. In a game, Home goes back to the arcade's channels; there, Home or the **Wii Menu** button at the bottom goes back to the Wii Menu. Bowling, golf and baseball take turns at frame, hole or inning boundaries. Tennis and boxing go shot by shot between the two sides. Karts all race at once.
+On a phone, point to aim, hold B to charge and release to shoot, and shake or press 1 to recentre. On the keyboard, hold the arrows to aim, A or Space to play, minus for the rules, B to charge or block, and Escape or Home to return. In a game, Home goes back to the arcade's channels; there, Home or the **Wii Menu** button at the bottom goes back to the Wii Menu. Bowling, golf and baseball take turns at frame, hole or inning boundaries. Tennis and boxing go shot by shot between the two sides. Karts all race at once.
 
 ## Building and tests
 

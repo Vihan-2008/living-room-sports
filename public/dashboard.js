@@ -146,7 +146,7 @@ function play(strength) {
   let force = strength ?? power;
   if (id === 'boxing' && solo && block) force = Math.min(force, .45);
   if (id === 'baseball') force = Math.max(.6, force);
-  const result = { ...evaluate(id, { aim: id === 'golf' ? aim : aim - plan.target, power: force, timing: plan.coming?.timing, block, target: plan.target, need: plan.need }) };
+  const result = { ...evaluate(id, { aim: id === 'golf' ? aim : aim - plan.target, power: force, timing: plan.coming?.timing, block, target: plan.target, need: plan.need, reach: plan.reach }) };
   shot = { aim, power: force, block, start: now, seed: ++played, coming: plan.coming, target: plan.target, need: plan.need, told: false, cues: [] };
   if (id === 'bowling') {
     const x = ballAt(aim, plan.target), fallen = p.pins === 10 ? pinsTaken(standing, x, result.score) : pinsReached(standing, x, force);
@@ -314,12 +314,12 @@ clock(); setInterval(clock, 1000); connect();
 // The first screen's cards show each sport as it looks in play.
 function drawCard(canvas, id) {
   canvas.width = 640; canvas.height = 360;
-  const x = canvas.getContext('2d'), someone = [{ slot: 1, name: '', color: '#ef6a50' }], quiet = { ...still, now: 2600, calm: true };
+  const x = canvas.getContext('2d'), someone = [{ slot: 1, name: '', color: '#ef6a50' }], quiet = { ...still, now: 2600, calm: true, card: true };
   x.scale(.64, .64);
   if (id === 'kart') {
     const r = createRace(someone); r.time = 5;
     r.racers.forEach((p, i) => { p.box = 1; p.distance = 700 + [0, 62, 104, 150][i]; p.lane = [-.25, .55, -.5, .1][i]; p.speed = 100; });
-    return drawRace(x, r, 2600, true);
+    return drawRace(x, r, 2600, true, true);
   }
   const state = createSportsMatch(id, someone), p = state.players[0];
   p.bases = [true, false, true]; p.done = false;

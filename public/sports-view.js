@@ -1,7 +1,7 @@
 // Draws bowling, tennis, boxing, golf and baseball. The rules live in sports-match.js; this only shows them.
 // Every scene is seen through one simple camera: x across, y up, z away from the player, in metres or so.
 import { W, H, clamp, mix, ease, easeOut, rnd, shade, rect, round, poly, oval, line, shadow, gradient, ball, words, looks, person, sky, hills, tree, crowd, still, confetti, burst } from './art.js';
-import { PINS, ballAt, LANES, HOLES } from './games.js';
+import { PINS, ballAt, LANES, HOLES, golfNeeds } from './games.js';
 
 const CPU = '#7d6bd6';
 const camera = (height, focal, horizon, x = 0, z = 0) => (X, Y, Z) => {
@@ -265,6 +265,7 @@ function boxing(ctx, v, s) {
     else if (!v.calm) rect(ctx, 0, 0, W, H, `rgba(239,90,70,${.3 * strike})`);
   }
   // health
+  if (v.card) return;
   const health = v.shown.health, names = v.state.sides ? v.state.sides.map((_, i) => v.sideName(i)) : [me(v).name, 'CPU'];
   for (const i of [0, 1]) {
     const x = i ? 535 : 145, color = v.state.sides ? v.match[v.state.sides[i].members[0]].color : i ? CPU : me(v).color;
@@ -287,7 +288,7 @@ function golf(ctx, v, s) {
     const off = shot.aim - shot.target, long = shot.power - shot.need, d = Math.max(.35, shot.left * (putt ? .13 : .1)), a = Math.atan2(long * 6 || .01, off || .01);
     ex = Math.cos(a) * d * 1.25; ez = cup + Math.sin(a) * d * (putt ? 1 : 1.6);
   }
-  const bend = putt ? h.slope : h.wind, k = putt ? 2.6 : 6, U = putt ? easeOut(u) : u;
+  const bend = putt ? -golfNeeds(hole, stroke, distance).target : h.wind, k = putt ? 2.6 : 6, U = putt ? easeOut(u) : u;
   const bx = mix(0, ex, U) + Math.sin(U * Math.PI) * -bend * k * .55 * (shot ? 1 : 0), bz = mix(TEE, ez, U), by = putt ? 0 : Math.sin(clamp(U / .86, 0, 1) * Math.PI) * (2.6 + (shot?.power || 0) * 1.4) + (U > .86 ? Math.sin((U - .86) / .14 * Math.PI) * .5 : 0);
   const cz = shot ? (putt ? U * (cup - 5.4) * .75 : ease(u) * (green - 9.5)) : 0, up = putt ? 1.75 : 1.9 + (shot ? ease(u) * 1.5 : 0);
   const P = camera(up, 640, 205, putt ? 0 : (shot ? ease(u) * ex * .5 : 0), cz);
@@ -331,7 +332,7 @@ function golf(ctx, v, s) {
     ctx.globalAlpha = 1;
   }
   // wind or slope
-  if (!v.finished) {
+  if (!v.finished && !v.card) {
     round(ctx, 24, 92, 196, 62, 16, 'rgba(255,255,255,.88)');
     const d = Math.sign(bend), n = Math.round(Math.abs(bend) * 25);
     words(ctx, putt ? 'Slope' : 'Wind', 70, 123, 21, '#284c60', { edge: 'rgba(255,255,255,0)' });
@@ -396,6 +397,7 @@ function baseball(ctx, v, s) {
   if (!shot && t > -.4 && t < .5 && !v.finished) words(ctx, c.pitch.name, 500, 98, 26, '#ffffff');
   if (shot && shot.score === 4 && s > 1.2 && !v.calm) for (let i = 0; i < 4; i++) burst(ctx, 180 + i * 210, 80 + (i % 2) * 40, 60, clamp((s - 1.2 - i * .22) / .7, 0, 1.01), ['#ffd24d', '#ef6f5e', '#5fc3ea', '#7fd08a'][i]);
   // who is on base
+  if (v.card) return;
   round(ctx, 24, 92, 122, 96, 16, 'rgba(255,255,255,.88)');
   for (const [i, [bx, by]] of [[114, 142], [85, 114], [56, 142]].entries()) { ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.PI / 4); round(ctx, -12, -12, 24, 24, 4, bases[i] ? '#f3b52f' : '#d3e0e8'); ctx.restore(); }
   ctx.save(); ctx.translate(85, 168); ctx.rotate(Math.PI / 4); round(ctx, -7, -7, 14, 14, 3, '#8fa6b5'); ctx.restore();

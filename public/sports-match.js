@@ -73,7 +73,7 @@ export function resolveShot(state, result, { block = false } = {}) {
     frame.push(pins); p.pins -= pins;
     const tenth = p.frames.length === 10;
     const complete = tenth ? frame.length === 3 || (frame.length === 2 && frame[0] + frame[1] < 10) : pins === 10 || frame.length === 2;
-    text = pins === 10 ? 'Strike!' : p.pins === 0 ? 'Spare!' : `${pins} pins down. ${p.pins} remain.`;
+    text = pins === 10 ? 'Strike!' : p.pins === 0 ? 'Spare!' : `${pins || 'No'} ${pins === 1 ? 'pin' : 'pins'} down. ${p.pins} ${p.pins === 1 ? 'remains' : 'remain'}.`;
     if (complete) { p.done = tenth; if (!tenth) p.frames.push([]); p.pins = 10; }
     else { if (p.pins === 0) p.pins = 10; advance = false; }
     p.score = bowlingScore(p.frames);
